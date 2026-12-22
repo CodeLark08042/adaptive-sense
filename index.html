@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基于信息价值评估的多传感器自适应采集系统设计与实现 · CodeLark08042</title>
+  <meta name="description" content="本科毕业设计项目简介。研究在有限的测量次数下如何选择传感器和采样时机，兼顾数据重建与异常发现。">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8faff;
+      --ink: #101b32;
+      --blue: #225ff4;
+      --copy: #4d5e78;
+      --muted: #62718b;
+      --rule: #dce4f2;
+      --wash: #dceaff;
+      --green: #08765b;
+      --chip: #e6f8f1;
+      --grid: #8badf0;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #0a1120;
+      --ink: #f2f7ff;
+      --blue: #7aa9ff;
+      --copy: #b9c9e3;
+      --muted: #95a9ca;
+      --rule: #263550;
+      --wash: #102d60;
+      --green: #77eacf;
+      --chip: #103431;
+      --grid: #547ebc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse 46% 59% at 76% 50%, var(--wash), transparent), var(--paper);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .page {
+      width: min(84%, 1200px);
+      margin: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    header, footer, .brand, .tools, .status, .school, .github {
+      display: flex;
+      align-items: center;
+    }
+    header, footer { justify-content: space-between; }
+    header { height: clamp(86px, 12vh, 120px); }
+    .brand { gap: 12px; font: 700 21px Arial, sans-serif; letter-spacing: -.7px; }
+    .brand svg { color: var(--blue); }
+    .tools { gap: 21px; }
+    .status {
+      background: var(--chip);
+      color: var(--green);
+      padding: 7px 14px;
+      border-radius: 30px;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #12bb8b;
+      box-shadow: 0 0 0 4px #12bb8b1a;
+      border-radius: 50%;
+    }
+    button {
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      cursor: pointer;
+    }
+    button:hover { color: var(--blue); border-color: currentColor; }
+    button:focus-visible, .github:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+    .dark .moon, html:not(.dark) .sun { display: none; }
+    main {
+      display: grid;
+      grid-template-columns: 48% 52%;
+      align-items: center;
+      padding: 0 0 2vh;
+    }
+    main section { z-index: 1; }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: .17em;
+    }
+    .kicker::before { content: ""; width: 34px; height: 3px; background: currentColor; }
+    h1 {
+      font-size: clamp(42px, 5.25vw, 76px);
+      line-height: 1.21;
+      letter-spacing: -.035em;
+      margin: 23px 0 24px;
+      font-weight: 800;
+    }
+    h1 span { color: var(--blue); }
+    p {
+      margin: 0;
+      max-width: min(27em, 95%);
+      font-size: clamp(16px, 1.3vw, 19px);
+      line-height: 1.95;
+      color: var(--copy);
+      text-wrap: pretty;
+    }
+    .github {
+      width: fit-content;
+      margin-top: 37px;
+      border-radius: 12px;
+      padding: 16px 22px;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--ink);
+      color: var(--paper);
+      box-shadow: 0 8px 22px #10244b1c;
+      transition: transform .2s;
+    }
+    .github svg:last-child { margin-left: 8px; }
+    .github:hover { background: var(--blue); transform: translateY(-2px); }
+    .art { position: relative; width: min(108%, 82vh); justify-self: center; margin-left: 4%; isolation: isolate; }
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: -5% -2%;
+      z-index: -1;
+      background: radial-gradient(var(--grid) 1px, transparent 1.2px) center / 21px 21px;
+      mask-image: radial-gradient(ellipse, black 18%, transparent 73%);
+    }
+    .art img { display: block; width: 100%; }
+    footer {
+      border-top: 1px solid var(--rule);
+      min-height: clamp(84px, 11vh, 112px);
+      gap: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .school { gap: 11px; }
+    .school span { border-left: 1px solid var(--rule); padding-left: 15px; margin-left: 4px; }
+    @media (max-width: 900px) {
+      .page { width: 89%; }
+      h1 { font-size: 5.55vw; }
+      .art { width: 104%; margin: 0; }
+    }
+    @media (max-width: 740px) {
+      body { background: radial-gradient(ellipse 75% 32% at 50% 69%, var(--wash), transparent), var(--paper); }
+      .page { width: 87%; }
+      header { height: 76px; }
+      .brand { font-size: 17px; gap: 7px; }
+      .brand svg { width: 29px; }
+      .tools { gap: 10px; }
+      .status { font-size: 12px; padding: 6px 10px; gap: 7px; }
+      button { width: 34px; height: 34px; }
+      main { grid-template-columns: 100%; padding: 22px 0 8px; gap: 6px; align-content: center; }
+      .kicker { font-size: 13px; }
+      h1 { font-size: min(11.5vw, 60px); margin: 17px 0; }
+      p { font-size: 15px; max-width: 30em; line-height: 1.85; }
+      .github { padding: 13px 18px; font-size: 15px; margin-top: 24px; }
+      .art { width: min(108%, 460px); justify-self: center; margin: 0; }
+      footer { flex-direction: column; justify-content: center; font-size: 12px; gap: 8px; padding: 20px 0; }
+      .school { gap: 7px; }
+      .school span { padding-left: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .github { transition: none; }
+      .github:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 17v5m7-12v18m8-24v30m8-22v14m7-10v5"/>
+        </svg>
+        CodeLark08042
+      </div>
+      <div class="tools">
+        <span class="status">更新中</span>
+        <button type="button" aria-label="切换至深色模式" title="切换至深色模式">
+          <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3 9.2 9.2 0 1 0 21 13Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="kicker">本科毕业设计</div>
+        <h1>多传感器<br><span>自适应</span>采集系统</h1>
+        <p>测量次数有限时，下一次该测哪个传感器，什么时候测？本项目将根据历史观测评估采样的信息价值，探索如何还原设备状态曲线并及时发现异常。</p>
+        <a class="github" href="https://github.com/CodeLark08042" target="_blank" rel="noopener noreferrer">
+          <svg width="23" height="23" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          前往 GitHub 主页
+          <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 18 18 6M6 6h12v12"/>
+          </svg>
+        </a>
+      </section>
+      <div class="art"><img src="sampling.svg" width="640" height="560" style="height:auto" alt="多层传感器信号和采样点示意图"></div>
+    </main>
+    <footer>
+      <div class="school">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>
+        </svg>
+        北京交通大学<span>电子信息工程学院</span>
+      </div>
+      <div>© 2026 CodeLark08042</div>
+    </footer>
+  </div>
+  <script>
+    const toggle = document.querySelector('button');
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      toggle.title = dark ? '切换至浅色模式' : '切换至深色模式';
+      toggle.setAttribute('aria-label', toggle.title);
+    }
+    try { setTheme(localStorage.getItem('theme') === 'dark'); } catch {}
+    toggle.addEventListener('click', () => {
+      const dark = !document.documentElement.classList.contains('dark');
+      setTheme(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    });
+  </script>
+</body>
+</html>
